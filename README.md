@@ -60,7 +60,7 @@ This project uses the **Waveshare DALI-2 Expansion Module** (e.g. `Pico-DALI2` w
 
 | ESP32 / AZ-Touch | Waveshare DALI-2 Board | Signal / Function |
 | :--- | :--- | :--- |
-| **`3V3` / `5V`** | `VCC` / `VSYS` | Logic power supply for the Waveshare transceiver |
+| **`5V`** | `5V` / `VSYS` | 5V power supply for the Waveshare DALI-2 board |
 | **`GND`** | `GND` | Common ground (SELV side) |
 | **`GPIO 32`** (`DALI_TX`) | `TX` (Input) | 1200 baud Manchester TX (`HIGH` pulls DALI bus LOW, `LOW` = bus idle) |
 | **`GPIO 33`** (`DALI_RX`) | `RX` (Output) | 1200 baud Manchester RX (`HIGH` at ~16V bus idle, `LOW` on active pulse) |
@@ -202,7 +202,7 @@ Dieses Projekt nutzt das **Waveshare DALI-2 Expansion Module** (z. B. `Pico-DALI
 
 | ESP32 / AZ-Touch | Waveshare DALI-2 Board | Signal / Funktion |
 | :--- | :--- | :--- |
-| **`3V3` / `5V`** | `VCC` / `VSYS` | Logik-Versorgung des Waveshare-Moduls |
+| **`5V`** | `5V` / `VSYS` | 5V-Stromversorgung für das Waveshare DALI-2 Board |
 | **`GND`** | `GND` | Gemeinsame Masse (SELV-Seite) |
 | **`GPIO 32`** (`DALI_TX`) | `TX` (Eingang) | 1200-Baud-Manchester-TX (`HIGH` zieht den DALI-Bus auf LOW, `LOW` = Bus frei) |
 | **`GPIO 33`** (`DALI_RX`) | `RX` (Ausgang) | 1200-Baud-Manchester-RX (`HIGH` bei ~16V Ruhepegel, `LOW` bei aktivem Bus-Puls) |
