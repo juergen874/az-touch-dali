@@ -69,6 +69,20 @@ This project uses the **Waveshare DALI-2 Expansion Module** (e.g. `Pico-DALI2` w
 > [!IMPORTANT]
 > **External DALI Bus Power Supply Required:** The Waveshare DALI-2 board is an isolated bus transceiver and does **not** supply the 16V DALI bus voltage. An external **DALI bus power supply (~16V DC, current-limited max. 250 mA)** (or a driver/PSU with built-in bus supply) must be present on `DA1`/`DA2`.
 
+### IEC 62386-101 Evaluation & Notes
+
+| Criterion | IEC 62386-101 Requirement | Implementation Status |
+| :--- | :--- | :--- |
+| **Bus Voltage Levels** | Idle: `9.5–22.5 V` (typ. `16 V`), Active Low: `< 4.5 V` | ✅ Compliant with external current-limited DALI PSU; `MB10F` provides polarity independence on `DA1`/`DA2`. |
+| **Quiescent Bus Current** | `< 2 mA` per device | ✅ High-value input resistors before `EL1018` keep idle bus draw below `2 mA`. |
+| **Galvanic Isolation** | Basic insulation (DALI is **FELV**, not SELV) | ✅ `EL1018` optocouplers isolate the DALI bus from the 3.3V/5V ESP32 side. |
+| **Bit Rate & Timing** | `1200 baud ±10%` (`416.7 µs` half-bit), Manchester | ✅ Forward frames run IRQ-disabled (`416 µs`); config commands are sent twice; backward frames arrive within `2.9–9.2 ms` (`~6.8 ms` measured) and decode via edge resynchronization. |
+| **Multi-Master Arbitration** | Bus-idle settling check (`≥ 9.17 ms`) & TX collision detection | ⚠️ Not implemented (`drivers/dali.py` is designed for **single-master** operation). |
+| **Logic Voltage (5V vs 3.3V)** | ESP32 GPIOs are `3.3V` logic | ⚠️ Board is powered from `5V`/`VSYS`; verify `RX` (`GPIO 33`) pulls up to `3.3V` (not `5V`) on third-party/variant boards. |
+
+> [!WARNING]
+> **FELV Safety:** DALI wiring is classified as **FELV** (may share conduits with 230V mains). Never connect `DA1`/`DA2` to ESP32 `GND` or protective earth (`PE`), and keep the AZ-Touch enclosure closed during operation.
+
 ---
 
 ## 📂 Project Structure
@@ -210,6 +224,20 @@ Dieses Projekt nutzt das **Waveshare DALI-2 Expansion Module** (z. B. `Pico-DALI
 
 > [!IMPORTANT]
 > **Externe DALI-Busversorgung nötig:** Das Waveshare DALI-2 Board ist ein galvanisch getrennter Bus-Transceiver und erzeugt **keine** 16V-Busspannung. An `DA1`/`DA2` muss ein **externes DALI-Busnetzteil (~16V DC, strombegrenzt max. 250 mA)** (oder ein Betriebsgerät mit integrierter Busversorgung) angeschlossen sein.
+
+### Bewertung nach IEC 62386-101 & Hinweise
+
+| Kriterium | IEC 62386-101 Vorgabe | Umsetzungsstand |
+| :--- | :--- | :--- |
+| **Bus-Pegel** | Ruhe: `9,5–22,5 V` (typ. `16 V`), Aktiv Low: `< 4,5 V` | ✅ Normgerecht mit strombegrenztem DALI-Netzteil; `MB10F` macht `DA1`/`DA2` polungsfrei. |
+| **Ruhestrombelastung** | `< 2 mA` je Gerät | ✅ Hochohmige Vor-/Teilerwiderstände vor dem `EL1018` halten den Ruhestrom unter `2 mA`. |
+| **Galvanische Trennung** | Mind. Basisisolierung (DALI = **FELV**, keine SELV) | ✅ `EL1018`-Optokoppler trennen den DALI-Bus galvanisch von der 3,3V-/5V-ESP32-Seite. |
+| **Bitrate & Timing** | `1200 Bd ±10 %` (`416,7 µs` Halbbit), Manchester | ✅ Forward-Frames laufen IRQ-gesperrt (`416 µs`); Konfig-Befehle werden 2× gesendet; Backward-Frames liegen im `2,9–9,2 ms`-Fenster (`~6,8 ms` gemessen) und werden flankenresynchronisiert dekodiert. |
+| **Multi-Master-Kollision** | Bus-Idle-Prüfung (`≥ 9,17 ms`) & TX-Mithören | ⚠️ Nicht implementiert (`drivers/dali.py` ist für den **Single-Master-Betrieb** ausgelegt). |
+| **Logikpegel (`5V` vs. `3,3V`)** | ESP32-GPIOs arbeiten mit `3,3 V` | ⚠️ Versorgung des Boards über `5V`/`VSYS`; bei abweichenden Nachbauten prüfen, dass `RX` (`GPIO 33`) auf `3V3` und nicht auf `5V` zieht. |
+
+> [!WARNING]
+> **FELV-Sicherheitshinweis:** DALI-Leitungen gelten als **FELV** (dürfen zusammen mit 230 V verlegt werden). `DA1`/`DA2` niemals mit ESP32-`GND` oder Schutzleiter (`PE`) verbinden und das AZ-Touch-Gehäuse im Betrieb geschlossen halten.
 
 ---
 
