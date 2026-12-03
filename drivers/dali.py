@@ -1,9 +1,12 @@
 """
-DALI-2 Bit-Banging-Treiber fuer ESP32 (MicroPython).
+DALI-2 Bit-Banging-Treiber fuer ESP32 (MicroPython) + Waveshare DALI-2 Board.
 
-Standard-Pins am AZ-Touch MOD:
-  TX = GPIO 32 (TX=1 zieht den DALI-Bus auf LOW)
-  RX = GPIO 33 (Idle = 1, LOW bei aktivem Bus)
+Hardware-Anschluss (Waveshare DALI-2 Expansion Module):
+  TX = GPIO 32 (HIGH zieht den DALI-Bus auf LOW, LOW = Bus frei)
+  RX = GPIO 33 (Idle = HIGH / 1 bei ~16V, LOW / 0 bei aktivem Bus-Puls)
+
+Enthaelt IEC 62386-101 Bus-Idle-Pruefung (Settling Time) und
+Hardware-Kollisionserkennung durch TX/RX-Ruecklesen waehrend High-Halbbits.
 """
 
 import math
@@ -32,7 +35,7 @@ def pct_to_arc(pct):
 
 
 class Dali:
-    """DALI-Master mit Sendefunktion und Manchester-Rueckkanal-Dekoder."""
+    """DALI-Master mit Hardware-Kollisionserkennung und Manchester-RX-Dekoder."""
 
     HALF = 416  # us (1200 Baud)
     COLLISION = -1
@@ -40,23 +43,65 @@ class Dali:
     def __init__(self, tx=32, rx=33):
         self.tx = Pin(tx, Pin.OUT, value=0)
         self.rx = Pin(rx, Pin.IN)
+        self.tx_collisions = 0
+        self.bus_fault = False
 
-    def _send_frame(self, b1, b2):
+    def wait_bus_idle(self, idle_ms=10, timeout_ms=120):
+        """
+        Wartet vor dem Senden auf ungestoerten DALI-Ruhepegel (IEC 62386-101).
+        Liefert True bei stabilem Idle (RX == 1 fuer idle_ms), sonst False.
+        """
+        rx = self.rx
+        start = time.ticks_ms()
+        idle_since = start
+        while True:
+            now = time.ticks_ms()
+            if rx.value() == 0:
+                idle_since = now
+            elif time.ticks_diff(now, idle_since) >= idle_ms:
+                return True
+            if time.ticks_diff(now, start) >= timeout_ms:
+                return False
+            time.sleep_us(200)
+
+    def _send_frame_checked(self, b1, b2):
+        """
+        Sendet 1 Startbit + 16 Datenbits mit Hardware-Kollisionserkennung.
+        Bei tx=0 wird RX nach der Optokoppler-Anstiegszeit geprueft: bleibt RX
+        auf 0, treibt ein zweiter Master den Bus -> Abbruch (False).
+        """
         d = (1 << 16) | ((b1 & 0xFF) << 8) | (b2 & 0xFF)
         h = self.HALF
         tx = self.tx
+        rx = self.rx
         for i in range(16, -1, -1):
-            if (d >> i) & 1:
-                tx.value(1)
-                time.sleep_us(h)
-                tx.value(0)
-                time.sleep_us(h)
-            else:
-                tx.value(0)
-                time.sleep_us(h)
-                tx.value(1)
-                time.sleep_us(h)
+            b = (d >> i) & 1
+            for lv in ((1, 0) if b else (0, 1)):
+                tx.value(lv)
+                t0 = time.ticks_us()
+                if lv == 1:
+                    while time.ticks_diff(time.ticks_us(), t0) < h:
+                        pass
+                else:
+                    s1 = s2 = 1
+                    while True:
+                        dt = time.ticks_diff(time.ticks_us(), t0)
+                        if dt >= 300 and s1:
+                            s1 = rx.value()
+                        if dt >= 380 and s2:
+                            s2 = rx.value()
+                        if dt >= h:
+                            break
+                    if s1 == 0 and s2 == 0:
+                        tx.value(0)
+                        return False
         tx.value(0)
+        t0 = time.ticks_us()
+        while time.ticks_diff(time.ticks_us(), t0) < 500:
+            pass
+        if rx.value() == 0:
+            return False
+        return True
 
     def _decode_edges(self, edges):
         """Dekodiert Manchester-Flanken eines 8-Bit-Backward-Frames."""
@@ -86,48 +131,70 @@ class Dali:
             idx += 1
         return val
 
-    def send(self, b1, b2, repeat=1, listen=False):
-        """
-        Sendet einen 16-Bit-DALI-Forward-Frame.
-        Bei listen=True: liefert None (keine Antwort), COLLISION (-1) oder 0..255.
-        """
-        if listen:
-            rx = self.rx
+    def _tx_with_retry(self, b1, b2, listen=False, retries=3):
+        """Sendet einen Frame mit Bus-Idle-Pruefung und Kollisions-Backoff."""
+        rx = self.rx
+        for attempt in range(retries + 1):
+            if not self.wait_bus_idle(idle_ms=10, timeout_ms=120):
+                self.tx_collisions += 1
+                if attempt == retries:
+                    self.bus_fault = True
+                    return False, None
+                time.sleep_ms(10 + (time.ticks_us() & 0x1F))
+                continue
+
             edges = []
             st = machine.disable_irq()
             try:
-                self._send_frame(b1, b2)
-                t0 = time.ticks_us()
-                started = False
-                last = 1
-                while True:
-                    dt = time.ticks_diff(time.ticks_us(), t0)
-                    if not started:
-                        if dt > 11000:
-                            break
-                        if dt > 2000 and rx.value() == 0:
-                            started = True
-                            last = 0
-                            edges.append((dt, 0))
-                    else:
-                        if dt - edges[0][0] > 9000 or len(edges) > 30:
-                            break
-                        v = rx.value()
-                        if v != last:
-                            edges.append((dt, v))
-                            last = v
+                ok = self._send_frame_checked(b1, b2)
+                if ok and listen:
+                    t0 = time.ticks_us()
+                    started = False
+                    last = 1
+                    while True:
+                        dt = time.ticks_diff(time.ticks_us(), t0)
+                        if not started:
+                            if dt > 11000:
+                                break
+                            if dt > 1500 and rx.value() == 0:
+                                started = True
+                                last = 0
+                                edges.append((dt, 0))
+                        else:
+                            if dt - edges[0][0] > 9000 or len(edges) > 30:
+                                break
+                            v = rx.value()
+                            if v != last:
+                                edges.append((dt, v))
+                                last = v
             finally:
                 machine.enable_irq(st)
-            time.sleep_ms(12)
-            return self._decode_edges(edges)
+
+            if ok:
+                self.bus_fault = False
+                time.sleep_ms(3)
+                return True, (self._decode_edges(edges) if listen else None)
+
+            self.tx_collisions += 1
+            if attempt < retries:
+                time.sleep_ms(10 + (time.ticks_us() & 0x1F))
+
+        self.bus_fault = True
+        return False, None
+
+    def send(self, b1, b2, repeat=1, listen=False, retries=3):
+        """
+        Sendet einen 16-Bit-DALI-Forward-Frame mit Kollisionsvermeidung/-erkennung.
+        Bei listen=True: liefert None (keine Antwort/Fehler), COLLISION (-1) oder 0..255.
+        """
+        if listen:
+            _, res = self._tx_with_retry(b1, b2, listen=True, retries=retries)
+            return res
 
         for _ in range(repeat):
-            st = machine.disable_irq()
-            try:
-                self._send_frame(b1, b2)
-            finally:
-                machine.enable_irq(st)
-            time.sleep_ms(12)
+            ok, _ = self._tx_with_retry(b1, b2, listen=False, retries=retries)
+            if not ok:
+                return None
         return None
 
     @staticmethod

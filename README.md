@@ -77,7 +77,7 @@ This project uses the **Waveshare DALI-2 Expansion Module** (e.g. `Pico-DALI2` w
 | **Quiescent Bus Current** | `< 2 mA` per device | ✅ High-value input resistors before `EL1018` keep idle bus draw below `2 mA`. |
 | **Galvanic Isolation** | Basic insulation (DALI is **FELV**, not SELV) | ✅ `EL1018` optocouplers isolate the DALI bus from the 3.3V/5V ESP32 side. |
 | **Bit Rate & Timing** | `1200 baud ±10%` (`416.7 µs` half-bit), Manchester | ✅ Forward frames run IRQ-disabled (`416 µs`); config commands are sent twice; backward frames arrive within `2.9–9.2 ms` (`~6.8 ms` measured) and decode via edge resynchronization. |
-| **Multi-Master Arbitration** | Bus-idle settling check (`≥ 9.17 ms`) & TX collision detection | ⚠️ Not implemented (`drivers/dali.py` is designed for **single-master** operation). |
+| **Multi-Master Arbitration** | Bus-idle settling check (`≥ 9.17 ms`) & TX collision detection | ✅ Implemented in `drivers/dali.py`: waits for `10 ms` continuous bus-idle (`RX == 1`) before sending and reads back `GPIO 33` during every `TX = 0` half-bit (`300/380 µs`), aborting and retrying with backoff on collision. |
 | **Logic Voltage (5V vs 3.3V)** | ESP32 GPIOs are `3.3V` logic | ⚠️ Board is powered from `5V`/`VSYS`; verify `RX` (`GPIO 33`) pulls up to `3.3V` (not `5V`) on third-party/variant boards. |
 
 > [!WARNING]
@@ -233,7 +233,7 @@ Dieses Projekt nutzt das **Waveshare DALI-2 Expansion Module** (z. B. `Pico-DALI
 | **Ruhestrombelastung** | `< 2 mA` je Gerät | ✅ Hochohmige Vor-/Teilerwiderstände vor dem `EL1018` halten den Ruhestrom unter `2 mA`. |
 | **Galvanische Trennung** | Mind. Basisisolierung (DALI = **FELV**, keine SELV) | ✅ `EL1018`-Optokoppler trennen den DALI-Bus galvanisch von der 3,3V-/5V-ESP32-Seite. |
 | **Bitrate & Timing** | `1200 Bd ±10 %` (`416,7 µs` Halbbit), Manchester | ✅ Forward-Frames laufen IRQ-gesperrt (`416 µs`); Konfig-Befehle werden 2× gesendet; Backward-Frames liegen im `2,9–9,2 ms`-Fenster (`~6,8 ms` gemessen) und werden flankenresynchronisiert dekodiert. |
-| **Multi-Master-Kollision** | Bus-Idle-Prüfung (`≥ 9,17 ms`) & TX-Mithören | ⚠️ Nicht implementiert (`drivers/dali.py` ist für den **Single-Master-Betrieb** ausgelegt). |
+| **Multi-Master-Kollision** | Bus-Idle-Prüfung (`≥ 9,17 ms`) & TX-Mithören | ✅ In `drivers/dali.py` umgesetzt: wartet vor dem Senden `10 ms` auf freien Bus (`RX == 1`) und liest `GPIO 33` bei jedem `TX = 0`-Halbbit (`300/380 µs`) zurück – bei Kollision sofortiger Abbruch, Backoff und Wiederholung. |
 | **Logikpegel (`5V` vs. `3,3V`)** | ESP32-GPIOs arbeiten mit `3,3 V` | ⚠️ Versorgung des Boards über `5V`/`VSYS`; bei abweichenden Nachbauten prüfen, dass `RX` (`GPIO 33`) auf `3V3` und nicht auf `5V` zieht. |
 
 > [!WARNING]
