@@ -1,0 +1,242 @@
+<p align="center">
+  <b><a href="#-english">🇬🇧 English</a></b> &nbsp;•&nbsp; <b><a href="#-deutsch">🇩🇪 Deutsch</a></b>
+</p>
+
+---
+
+<a name="-english"></a>
+# AZ-Touch DALI-2 Touch Controller (ESP32 / MicroPython)
+
+A standalone, offline-capable **DALI-2 lighting controller & commissioning tool** built with MicroPython for the **AZ-Delivery AZ-Touch MOD** (ESP32 + 2.4"/2.8" ILI9341 TFT + XPT2046 resistive touchscreen).
+
+> Built upon the display & touch drivers from [az-touch-esp32](https://github.com/juergen874/az-touch-esp32).
+
+---
+
+## ✨ Features
+
+- **Offline Tile Interface (`dali_tiles.py`):**
+  - **6 Customizable Tiles:** Control individual short addresses (`a0..a63`), groups (`g0..g15`), or broadcast (`bc`).
+  - **Short tap:** Toggle light / group / broadcast ON or OFF.
+  - **Long press (600 ms):** Dimming screen with `-` / `+` hold-to-dim, interactive touch slider bar, `ON` / `OFF`, and `BACK`.
+  - **Bus sync on startup:** Reads `QUERY ACTUAL LEVEL` on boot so tiles match actual lamp states.
+  - **Quick Scenes (`S1`–`S4`):** Short tap recalls a saved scene; long press saves current brightness levels persistently (`/scenes.json` + DALI scenes).
+- **Commissioning & Setup Menu (`dali_setup.py`):**
+  - **Bus Scan:** Scans short addresses `0..63` with progress bar, shows brightness & status; tap any row to blink the fixture.
+  - **Addressing:** Binary-search DALI commissioning (`NEW ONLY` for unaddressed gear, or `RESET ALL` with confirmation).
+  - **Groups (`G0`–`G15`):** Select a light (blinks for visual identification) and toggle group memberships with `[x]` / `[ ]`.
+  - **Scenes:** Save and recall scenes `1..4`.
+  - **Diagnostics:** Evaluates DALI status bytes (`QUERY STATUS`) and lists lamp failures, control gear errors, or unresponsive devices.
+  - **Display, PIN & Language (`dali_lang.py`):** Backlight brightness (`20..100%`), sleep timer (`10s` / `30s` / `60s` / `Never`), beep toggle, optional setup PIN, and live **English / German** language switching (`/settings.json`).
+- **Bit-Banged DALI-2 Master + Manchester RX (`drivers/dali.py`):**
+  - 1200 baud Manchester TX and edge-resynchronized 8-bit backward-frame RX decoder on GPIO 32 / GPIO 33.
+
+---
+
+## 📌 Pinout (AZ-Touch MOD ESP32)
+
+| Component | Signal | ESP32 GPIO | Description |
+| :--- | :--- | :--- | :--- |
+| **Display (ILI9341)** | `TFT_CS` | **GPIO 5** | Display Chip Select |
+| | `TFT_DC` | **GPIO 4** | Data / Command |
+| | `TFT_RST` | **GPIO 22** | Hardware Reset |
+| | `LED` | **GPIO 15** | Backlight (PWM via Transistor T1, Inverted) |
+| **Touch (XPT2046)** | `T_CS` | **GPIO 14** | Touch Controller Chip Select |
+| | `T_IRQ` | **GPIO 27** | Touch Interrupt (Active LOW on touch) |
+| **Shared SPI Bus** | `SCK` | **GPIO 18** | SPI Clock (VSPI SCK) |
+| | `MOSI` | **GPIO 23** | SPI Data to Display/Touch (VSPI MOSI) |
+| | `MISO` | **GPIO 19** | SPI Data from Touch (VSPI MISO) |
+| **Beeper / Audio** | `BEEPER` | **GPIO 21** | Piezo Buzzer (PWM via Transistor T2) |
+| **DALI Bus Interface** | `DALI_TX` | **GPIO 32** | DALI Transmit (`1` pulls bus LOW) |
+| | `DALI_RX` | **GPIO 33** | DALI Receive (Idle `HIGH`) |
+
+---
+
+## 📂 Project Structure
+
+```text
+az-touch-dali/
+├── boot.py               # Optional Wi-Fi & WebREPL initialization
+├── main.py               # Autostart (launches dali_tiles.start())
+├── dali_tiles.py         # Tile UI, dimming screen & scene footer
+├── dali_setup.py         # Commissioning menu (scan, address, groups, scenes, diag, display)
+├── dali_lang.py          # English / German translations
+├── drivers/
+│   ├── dali.py           # Bit-banged DALI-2 TX/RX driver & commissioning
+│   ├── ili9341.py        # MicroPython ILI9341 display driver
+│   └── xpt2046.py        # MicroPython XPT2046 touch driver
+├── tools/
+│   ├── webrepl_cli.py    # CLI tool for wireless file transfer
+│   └── esp_exec.py       # Remote execution helper via WebREPL
+└── README.md
+```
+
+---
+
+## 🚀 Installation & Quick Start
+
+### 1. Transfer Files to ESP32
+
+#### Via WebREPL (Wi-Fi):
+```bash
+python3 tools/webrepl_cli.py -p <PASSWORD> drivers/ili9341.py <ESP_IP>:ili9341.py
+python3 tools/webrepl_cli.py -p <PASSWORD> drivers/xpt2046.py <ESP_IP>:xpt2046.py
+python3 tools/webrepl_cli.py -p <PASSWORD> drivers/dali.py <ESP_IP>:dali.py
+python3 tools/webrepl_cli.py -p <PASSWORD> dali_lang.py <ESP_IP>:dali_lang.py
+python3 tools/webrepl_cli.py -p <PASSWORD> dali_setup.py <ESP_IP>:dali_setup.py
+python3 tools/webrepl_cli.py -p <PASSWORD> dali_tiles.py <ESP_IP>:dali_tiles.py
+python3 tools/webrepl_cli.py -p <PASSWORD> main.py <ESP_IP>:main.py
+```
+
+#### Via USB / mpremote:
+```bash
+mpremote connect /dev/ttyUSB0 fs cp drivers/ili9341.py :ili9341.py
+mpremote connect /dev/ttyUSB0 fs cp drivers/xpt2046.py :xpt2046.py
+mpremote connect /dev/ttyUSB0 fs cp drivers/dali.py :dali.py
+mpremote connect /dev/ttyUSB0 fs cp dali_lang.py :dali_lang.py
+mpremote connect /dev/ttyUSB0 fs cp dali_setup.py :dali_setup.py
+mpremote connect /dev/ttyUSB0 fs cp dali_tiles.py :dali_tiles.py
+mpremote connect /dev/ttyUSB0 fs cp main.py :main.py
+```
+
+### 2. Optional Custom Tile Configuration (`/config.json`)
+Upload `/config.json` to customize up to 6 tiles (`aN` = short address `0..63`, `gN` = group `0..15`, `bc` = broadcast):
+```json
+{
+  "tiles": [
+    {"name": "Office", "target": "g0"},
+    {"name": "Hallway", "target": "g1"},
+    {"name": "Desk", "target": "a0"},
+    {"name": "ALL", "target": "bc"}
+  ]
+}
+```
+
+### 3. Run & Switch Language
+After `machine.reset()`, the ESP32 boots directly into the DALI controller (works offline even without Wi-Fi). To switch to English on the touchscreen, tap **SETUP → Display → Sprache: Deutsch**.
+
+---
+
+## 📄 License
+MIT License. Free for private and commercial use.
+
+---
+---
+
+<a name="-deutsch"></a>
+# 🇩🇪 Deutsche Beschreibung
+
+# AZ-Touch DALI-2 Touch-Steuerung (ESP32 / MicroPython)
+
+Eine eigenständige, komplett offline-fähige **DALI-2 Lichtsteuerung & Inbetriebnahme-Oberfläche** in MicroPython für das **AZ-Delivery AZ-Touch MOD** (ESP32 + 2.4"/2.8" ILI9341 TFT + resistiver XPT2046 Touchscreen).
+
+> Basiert auf den Display- und Touch-Treibern von [az-touch-esp32](https://github.com/juergen874/az-touch-esp32).
+
+---
+
+## ✨ Features
+
+- **Offline Kachel-Bedienung (`dali_tiles.py`):**
+  - **6 Kacheln:** Steuert Einzeladressen (`a0..a63`), Gruppen (`g0..g15`) oder Broadcast (`bc`).
+  - **Kurz tippen:** Leuchte / Gruppe / Broadcast ein- oder ausschalten.
+  - **Lang halten (600 ms):** Dimmseite mit `-` / `+` (Halten zum Weiterdimmen), Touch-Dimmbalken, `EIN` / `AUS` und `ZURUECK`.
+  - **Statusabgleich beim Start:** Liest beim Booten die echten Bus-Helligkeiten (`QUERY ACTUAL LEVEL`) ein.
+  - **Schnellszenen (`S1`–`S4`):** Kurz tippen ruft eine Szene ab; lang halten speichert die aktuellen Helligkeiten dauerhaft (`/scenes.json` + DALI-Szenen).
+- **Inbetriebnahme- & Einstellungsmenü (`dali_setup.py`):**
+  - **Bus scannen:** Scannt Kurzadressen `0..63` mit Fortschrittsbalken, zeigt Helligkeit & Status; Tipp auf eine Zeile lässt die Leuchte blinken.
+  - **Adressieren:** Binärsuche für DALI-Kurzadressen (`NUR NEUE` oder `ALLE NEU` mit Bestätigung).
+  - **Gruppen (`G0`–`G15`):** Leuchte auswählen (blinkt zur Kontrolle) und Gruppenzuordnung per `[x]` / `[ ]` umschalten.
+  - **Szenen:** Szenen `1..4` speichern und abrufen.
+  - **Diagnose:** Wertet DALI-Statusbytes aus und listet Lampenfehler, Vorschaltgerätefehler sowie fehlende Antworten auf.
+  - **Display, PIN & Sprache (`dali_lang.py`):** Display-Helligkeit (`20..100 %`), Abschaltzeit (`10s` / `30s` / `60s` / `Nie`), Tastenton, optionale Setup-PIN und Umschaltung **Deutsch / Englisch** (`/settings.json`).
+- **Bit-Banging DALI-2 Master + Manchester-Empfänger (`drivers/dali.py`):**
+  - 1200-Baud-Manchester-Sender und flankensynchronisierter 8-Bit-Rückkanal-Dekoder auf GPIO 32 / GPIO 33.
+
+---
+
+## 📌 Pinbelegung (AZ-Touch MOD ESP32)
+
+| Komponente | Signal | ESP32 GPIO | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| **Display (ILI9341)** | `TFT_CS` | **GPIO 5** | Display Chip Select |
+| | `TFT_DC` | **GPIO 4** | Data / Command |
+| | `TFT_RST` | **GPIO 22** | Hardware Reset |
+| | `LED` | **GPIO 15** | Hintergrundbeleuchtung (PWM via Transistor T1, Invertiert) |
+| **Touch (XPT2046)** | `T_CS` | **GPIO 14** | Touch Controller Chip Select |
+| | `T_IRQ` | **GPIO 27** | Touch Interrupt (Active LOW bei Berührung) |
+| **Gemeinsamer SPI-Bus** | `SCK` | **GPIO 18** | SPI Taktleitung (VSPI SCK) |
+| | `MOSI` | **GPIO 23** | SPI Daten zum Display/Touch (VSPI MOSI) |
+| | `MISO` | **GPIO 19** | SPI Daten vom Touch (VSPI MISO) |
+| **Beeper / Akustik** | `BEEPER` | **GPIO 21** | Piezo-Buzzer (PWM via Transistor T2) |
+| **DALI-Bus-Interface** | `DALI_TX` | **GPIO 32** | DALI Senden (`1` zieht den Bus auf LOW) |
+| | `DALI_RX` | **GPIO 33** | DALI Empfangen (Idle `HIGH`) |
+
+---
+
+## 📂 Projektstruktur
+
+```text
+az-touch-dali/
+├── boot.py               # Optionale WLAN- & WebREPL-Initialisierung
+├── main.py               # Autostart (startet dali_tiles.start())
+├── dali_tiles.py         # Kachel-UI, Dimmseite & Szenenleiste
+├── dali_setup.py         # Einstellungsmenü (Scan, Adressieren, Gruppen, Szenen, Diagnose, Display)
+├── dali_lang.py          # Übersetzungen Deutsch / Englisch
+├── drivers/
+│   ├── dali.py           # Bit-Banging DALI-2 TX/RX-Treiber & Adressierung
+│   ├── ili9341.py        # MicroPython ILI9341 Display-Treiber
+│   └── xpt2046.py        # MicroPython XPT2046 Touch-Treiber
+├── tools/
+│   ├── webrepl_cli.py    # CLI-Tool für drahtlose Dateiübertragung
+│   └── esp_exec.py       # Skript zur Remote-Codeausführung via WebREPL
+└── README.md
+```
+
+---
+
+## 🚀 Installation & Schnellstart
+
+### 1. Dateien auf den ESP32 übertragen
+
+#### Über WebREPL (WLAN):
+```bash
+python3 tools/webrepl_cli.py -p <PASSWORT> drivers/ili9341.py <ESP_IP>:ili9341.py
+python3 tools/webrepl_cli.py -p <PASSWORT> drivers/xpt2046.py <ESP_IP>:xpt2046.py
+python3 tools/webrepl_cli.py -p <PASSWORT> drivers/dali.py <ESP_IP>:dali.py
+python3 tools/webrepl_cli.py -p <PASSWORT> dali_lang.py <ESP_IP>:dali_lang.py
+python3 tools/webrepl_cli.py -p <PASSWORT> dali_setup.py <ESP_IP>:dali_setup.py
+python3 tools/webrepl_cli.py -p <PASSWORT> dali_tiles.py <ESP_IP>:dali_tiles.py
+python3 tools/webrepl_cli.py -p <PASSWORT> main.py <ESP_IP>:main.py
+```
+
+#### Über USB / mpremote:
+```bash
+mpremote connect /dev/ttyUSB0 fs cp drivers/ili9341.py :ili9341.py
+mpremote connect /dev/ttyUSB0 fs cp drivers/xpt2046.py :xpt2046.py
+mpremote connect /dev/ttyUSB0 fs cp drivers/dali.py :dali.py
+mpremote connect /dev/ttyUSB0 fs cp dali_lang.py :dali_lang.py
+mpremote connect /dev/ttyUSB0 fs cp dali_setup.py :dali_setup.py
+mpremote connect /dev/ttyUSB0 fs cp dali_tiles.py :dali_tiles.py
+mpremote connect /dev/ttyUSB0 fs cp main.py :main.py
+```
+
+### 2. Optionale Kachel-Konfiguration (`/config.json`)
+Mit einer `/config.json` auf dem ESP32 lassen sich bis zu 6 Kacheln frei belegen (`aN` = Kurzadresse `0..63`, `gN` = Gruppe `0..15`, `bc` = Broadcast):
+```json
+{
+  "tiles": [
+    {"name": "Buero", "target": "g0"},
+    {"name": "Flur", "target": "g1"},
+    {"name": "Lampe 0", "target": "a0"},
+    {"name": "ALLE", "target": "bc"}
+  ]
+}
+```
+
+### 3. Starten
+Nach einem Neustart (`machine.reset()`) startet der ESP32 direkt in die DALI-Steuerung (auch komplett ohne WLAN).
+
+---
+
+## 📄 Lizenz
+MIT License. Freie Verwendung für private und kommerzielle Projekte.
