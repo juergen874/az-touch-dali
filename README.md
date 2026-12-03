@@ -52,34 +52,22 @@ A standalone, offline-capable **DALI-2 lighting controller & commissioning tool*
 
 ---
 
-## 🔌 DALI Hardware Wiring & Schematic
+## 🔌 Hardware Wiring (Waveshare DALI-2 Board)
 
-![AZ-Touch DALI Schematic](docs/dali_schematic.svg)
+![AZ-Touch + Waveshare DALI-2 Schematic](docs/dali_schematic.svg)
 
-### Power & Bus Supply (16V DC)
-- Connect a **16V DC power supply** (e.g. 16V / 1.5A) to the AZ-Touch `VIN (+)` / `GND (-)` terminals; the integrated DC-DC buck regulator supplies **5.0V** to the ESP32 DevKitC.
-- **DALI Bus Feed:** `+16V` feeds `DA+` through the current-limiting power resistor **`R_BUS` (100 Ω, 3W–5W)** (~160 mA short-circuit limit). `GND` connects to `DA-`.
+This project uses the **Waveshare DALI-2 Expansion Module** (e.g. `Pico-DALI2` with `EL1018` optocouplers and `MB10F` bridge rectifier) wired to the free ESP32 GPIOs on the AZ-Touch MOD:
 
-### Failsafe TX Stage (`GPIO 32` → DALI Bus)
-- **Idle (`GPIO 32 = 0V`):** `OK1` (`PC817`) is off, **`R_BE` (10 kΩ)** holds the base of `Q1` (`BC337` / `BD139`) at 0V, so `Q1` stays safely off during boot/reset and the bus remains at **~16V**.
-- **Active Pulse (`GPIO 32 = 3.3V`):** Current flows via **`R1` (330 Ω)** through `OK1`, switching base current via **`R2` (1 kΩ)** into `Q1` (`BC337`), pulling the DALI bus cleanly down to **~0.2–0.7V**.
-
-### RX Stage (DALI Bus → `GPIO 33`)
-- **`ZD1` (8.2V Zener)** + **`R4` (1 kΩ)** + `OK2` (`PC817`) sets a switching threshold of **~9.4V** (reliably distinguishes DALI High > 9.5V from DALI Low < 4.5V).
-- **Signal polarity note:** `drivers/dali.py` expects **`GPIO 33` = `HIGH` (`1`) at 16V idle** and **`LOW` (`0`) during an active bus pulse** (e.g. non-inverting emitter-follower / `R3` 4.7 kΩ pulldown on `OK2`). If your `OK2` collector is wired directly to `GPIO 33` with a `4.7 kΩ` pull-up to `3.3V` (inverting, as drawn in the classic schematic), invert the `rx.value()` reads in `drivers/dali.py`.
-
-### Bill of Materials (BOM)
-
-| Part | Value / Type | Function |
+| ESP32 / AZ-Touch | Waveshare DALI-2 Board | Signal / Function |
 | :--- | :--- | :--- |
-| **OK1, OK2** | `PC817` (DIP-4) | Galvanic isolation TX / RX |
-| **Q1** | `BC337` (TO-92, 800 mA) or `BD139` | DALI bus switch transistor |
-| **ZD1** | Zener diode `8.2V` (0.5 W) | RX voltage threshold (~9.4V) |
-| **R_BUS** | `100 Ω` (**3W–5W**) | DALI bus current limiter (~160 mA) |
-| **R1** | `330 Ω` (0.25 W) | `OK1` LED series resistor |
-| **R2, R4** | `1 kΩ` (0.25 W) | `Q1` base drive & `OK2` LED current limit |
-| **R_BE** | `10 kΩ` (0.25 W) | Failsafe base pulldown for `Q1` |
-| **R3** | `4.7 kΩ` (0.25 W) | `GPIO 33` RX pull-up / pulldown |
+| **`3V3` / `5V`** | `VCC` / `VSYS` | Logic power supply for the Waveshare transceiver |
+| **`GND`** | `GND` | Common ground (SELV side) |
+| **`GPIO 32`** (`DALI_TX`) | `TX` (Input) | 1200 baud Manchester TX (`HIGH` pulls DALI bus LOW, `LOW` = bus idle) |
+| **`GPIO 33`** (`DALI_RX`) | `RX` (Output) | 1200 baud Manchester RX (`HIGH` at ~16V bus idle, `LOW` on active pulse) |
+| — | `DA1`, `DA2` | Polarity-independent 2-wire DALI bus (connected to external DALI bus PSU + ballasts) |
+
+> [!IMPORTANT]
+> **External DALI Bus Power Supply Required:** The Waveshare DALI-2 board is an isolated bus transceiver and does **not** supply the 16V DALI bus voltage. An external **DALI bus power supply (~16V DC, current-limited max. 250 mA)** (or a driver/PSU with built-in bus supply) must be present on `DA1`/`DA2`.
 
 ---
 
@@ -206,34 +194,22 @@ Eine eigenständige, komplett offline-fähige **DALI-2 Lichtsteuerung & Inbetrie
 
 ---
 
-## 🔌 DALI Hardware-Verschaltung & Schaltplan
+## 🔌 Hardware-Verschaltung (Waveshare DALI-2 Board)
 
-![AZ-Touch DALI Schaltplan](docs/dali_schematic.svg)
+![AZ-Touch + Waveshare DALI-2 Schaltplan](docs/dali_schematic.svg)
 
-### Strom- & Busversorgung (16V DC)
-- Ein **16V-DC-Netzteil** (z. B. 16V / 1,5A) versorgt den AZ-Touch MOD über `VIN (+)` / `GND (-)`; der integrierte DC-DC-Regler erzeugt **5,0 V** für das ESP32 DevKitC.
-- **DALI-Speisung:** `+16V` speist `DA+` über den Leistungswiderstand **`R_BUS` (100 Ω, 3W–5W)** (~160 mA Kurzschlussbegrenzung). `GND` liegt an `DA-`.
+Dieses Projekt nutzt das **Waveshare DALI-2 Expansion Module** (z. B. `Pico-DALI2` mit `EL1018`-Optokopplern und `MB10F`-Brückengleichrichter), angeschlossen an die freien ESP32-GPIOs des AZ-Touch MOD:
 
-### Failsafe-Sendezweig (`GPIO 32` → DALI-Bus)
-- **Ruhezustand (`GPIO 32 = 0V`):** `OK1` (`PC817`) sperrt, **`R_BE` (10 kΩ)** hält die Basis von `Q1` (`BC337` / `BD139`) sicher auf 0V – bei Boot oder Reset bleibt der Bus frei auf **~16V**.
-- **Aktiver Puls (`GPIO 32 = 3,3V`):** Über **`R1` (330 Ω)** leitet `OK1` und speist über **`R2` (1 kΩ)** die Basis von `Q1` (`BC337`), sodass der Bus sauber auf **~0,2–0,7V** gezogen wird.
-
-### Empfangszweig (DALI-Bus → `GPIO 33`)
-- **`ZD1` (Z-Diode 8,2V)** + **`R4` (1 kΩ)** + `OK2` (`PC817`) ergeben eine Schaltschwelle von **~9,4V** (sichere Trennung zwischen DALI-High > 9,5V und DALI-Low < 4,5V).
-- **Hinweis zur Signalpolarität:** `drivers/dali.py` erwartet am **`GPIO 33` im 16V-Ruhezustand `HIGH` (`1`)** und beim **aktiven Bus-Puls `LOW` (`0`)** (nicht-invertierend, z. B. Emitterfolger mit `R3` 4,7 kΩ Pull-Down). Bei klassischer Kollektor-Beschaltung mit Pull-Up an `3,3V` (invertierend wie im Grundschaltplan) muss `rx.value()` in `drivers/dali.py` invertiert ausgewertet werden.
-
-### Stückliste (BOM)
-
-| Bauteil | Wert / Typ | Funktion |
+| ESP32 / AZ-Touch | Waveshare DALI-2 Board | Signal / Funktion |
 | :--- | :--- | :--- |
-| **OK1, OK2** | `PC817` (DIP-4) | Galvanische Trennung TX / RX |
-| **Q1** | `BC337` (TO-92, 800 mA) oder `BD139` | DALI-Bus-Schalttransistor |
-| **ZD1** | Z-Diode `8,2V` (0,5 W) | RX-Schaltschwelle (~9,4V) |
-| **R_BUS** | `100 Ω` (**3W–5W**) | DALI-Bus-Strombegrenzung (~160 mA) |
-| **R1** | `330 Ω` (0,25 W) | Vorwiderstand für `OK1` |
-| **R2, R4** | `1 kΩ` (0,25 W) | Basisstrom `Q1` & Strombegrenzung `OK2` |
-| **R_BE** | `10 kΩ` (0,25 W) | Failsafe-Basis-Pulldown für `Q1` |
-| **R3** | `4,7 kΩ` (0,25 W) | `GPIO 33` RX Pull-Up / Pull-Down |
+| **`3V3` / `5V`** | `VCC` / `VSYS` | Logik-Versorgung des Waveshare-Moduls |
+| **`GND`** | `GND` | Gemeinsame Masse (SELV-Seite) |
+| **`GPIO 32`** (`DALI_TX`) | `TX` (Eingang) | 1200-Baud-Manchester-TX (`HIGH` zieht den DALI-Bus auf LOW, `LOW` = Bus frei) |
+| **`GPIO 33`** (`DALI_RX`) | `RX` (Ausgang) | 1200-Baud-Manchester-RX (`HIGH` bei ~16V Ruhepegel, `LOW` bei aktivem Bus-Puls) |
+| — | `DA1`, `DA2` | Polungsfreier 2-Draht-DALI-Bus (an externes DALI-Netzteil + Vorschaltgeräte) |
+
+> [!IMPORTANT]
+> **Externe DALI-Busversorgung nötig:** Das Waveshare DALI-2 Board ist ein galvanisch getrennter Bus-Transceiver und erzeugt **keine** 16V-Busspannung. An `DA1`/`DA2` muss ein **externes DALI-Busnetzteil (~16V DC, strombegrenzt max. 250 mA)** (oder ein Betriebsgerät mit integrierter Busversorgung) angeschlossen sein.
 
 ---
 
