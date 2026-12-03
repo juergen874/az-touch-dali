@@ -1,0 +1,295 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 920" width="100%" height="100%" style="background-color: #0b1120; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+    <marker id="arrow-opt" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 2 L 6 5 L 0 8 z" fill="#c084fc"/>
+    </marker>
+  </defs>
+
+  <!-- Title Banner -->
+  <rect x="30" y="15" width="1360" height="70" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="60" y="48" fill="#f8fafc" font-size="21" font-weight="bold">Gesamtschaltplan: AZ-Touch MOD mit ESP32 &amp; DALI 2.0 Interface (KORRIGIERT &amp; FAILSAFE)</text>
+  <text x="60" y="70" fill="#94a3b8" font-size="13">High-Side Optokoppler-Treiber mit R_BE (10kΩ), BC337 Schalttransistor und 16V DALI-Busstromversorgung</text>
+  
+  <rect x="1140" y="32" width="230" height="36" rx="8" fill="#166534" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="1255" y="55" fill="#86efac" font-size="12.5" font-weight="bold" text-anchor="middle">✓ Failsafe TX &amp; BC337</text>
+
+  <!-- Galvanic Isolation Barrier Line -->
+  <rect x="880" y="105" width="20" height="715" rx="10" fill="#f43f5e" fill-opacity="0.06"/>
+  <line x1="890" y1="105" x2="890" y2="820" stroke="#f43f5e" stroke-width="2" stroke-dasharray="8 6" opacity="0.85"/>
+  <rect x="800" y="110" width="180" height="26" rx="13" fill="#881337" stroke="#f43f5e" stroke-width="1.2"/>
+  <text x="890" y="127" fill="#ffe4e6" font-size="11" font-weight="bold" text-anchor="middle" letter-spacing="1">GALVANISCHE TRENNUNG</text>
+
+  <!-- Zone Badges -->
+  <rect x="50" y="105" width="280" height="26" rx="6" fill="#0f172a" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="190" y="122" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">SELV-BEREICH (3.3V / 5V ELEKTRONIK)</text>
+
+  <rect x="1050" y="105" width="280" height="26" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="1190" y="122" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">FELV-BEREICH (16V DALI-BUS)</text>
+
+  <!-- 1. 16V Klemmenblock & AZ-Touch Regler -->
+  <g id="term-16v" transform="translate(50, 155)">
+    <rect x="0" y="0" width="130" height="90" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+    <text x="65" y="24" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle">16V DC NETZTEIL</text>
+    <circle cx="35" cy="55" r="8" fill="#ef4444"/>
+    <text x="35" y="59" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">+</text>
+    <text x="50" y="59" fill="#f8fafc" font-size="11" font-weight="bold">+16V</text>
+    <circle cx="100" cy="55" r="8" fill="#38bdf8"/>
+    <text x="100" y="59" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">-</text>
+    <text x="100" y="78" fill="#38bdf8" font-size="10" text-anchor="middle">GND_16V</text>
+  </g>
+
+  <g id="dcdc-converter" transform="translate(230, 155)">
+    <rect x="0" y="0" width="220" height="90" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+    <text x="110" y="24" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle">AZ-Touch DC-DC Regler</text>
+    <text x="110" y="42" fill="#94a3b8" font-size="10" text-anchor="middle">Schaltregler (z.B. MP1584)</text>
+    <text x="15" y="65" fill="#ef4444" font-size="10" font-weight="bold">VIN (9-35V)</text>
+    <text x="15" y="80" fill="#38bdf8" font-size="10">GND_IN</text>
+    <text x="205" y="65" fill="#fbbf24" font-size="10.5" font-weight="bold" text-anchor="end">+5.0V OUT</text>
+    <text x="205" y="80" fill="#94a3b8" font-size="10" text-anchor="end">GND_OUT</text>
+  </g>
+
+  <path d="M 85 210 L 230 210" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+  <circle cx="180" cy="210" r="4" fill="#ef4444"/>
+  <path d="M 180 210 L 180 140 L 980 140" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+
+  <path d="M 150 225 L 230 225" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+  <circle cx="195" cy="225" r="4" fill="#38bdf8"/>
+  <path d="M 195 225 L 195 125 L 1320 125 L 1320 680" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+
+  <!-- 2. ESP32 DevKitC -->
+  <g id="esp32-mcu" transform="translate(230, 290)">
+    <rect x="0" y="0" width="220" height="490" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" filter="url(#shadow)"/>
+    <rect x="20" y="15" width="180" height="35" rx="6" fill="#0f172a" stroke="#38bdf8"/>
+    <text x="110" y="38" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">ESP32 DevKitC</text>
+
+    <circle cx="0" cy="70" r="5" fill="#fbbf24"/>
+    <text x="12" y="74" fill="#fbbf24" font-size="11" font-weight="bold">5V / VIN</text>
+    <circle cx="0" cy="110" r="5" fill="#38bdf8"/>
+    <text x="12" y="114" fill="#38bdf8" font-size="11" font-weight="bold">3V3</text>
+    <circle cx="0" cy="150" r="5" fill="#94a3b8"/>
+    <text x="12" y="154" fill="#94a3b8" font-size="11" font-weight="bold">GND</text>
+
+    <line x1="10" y1="180" x2="210" y2="180" stroke="#334155" stroke-width="1"/>
+    <text x="110" y="196" fill="#64748b" font-size="10" font-weight="bold" text-anchor="middle">DISPLAY &amp; TOUCH (SPI):</text>
+    <text x="12" y="220" fill="#cbd5e1" font-size="10.5">GPIO 23 (MOSI)</text>
+    <text x="12" y="250" fill="#cbd5e1" font-size="10.5">GPIO 19 (MISO)</text>
+    <text x="12" y="280" fill="#cbd5e1" font-size="10.5">GPIO 18 (SCK)</text>
+    <text x="12" y="310" fill="#cbd5e1" font-size="10.5">GPIO 5 (TFT_CS)</text>
+    <text x="12" y="340" fill="#cbd5e1" font-size="10.5">GPIO 4 (TFT_DC)</text>
+    <text x="12" y="370" fill="#cbd5e1" font-size="10.5">GPIO 22 (TFT_RST)</text>
+    <text x="12" y="400" fill="#cbd5e1" font-size="10.5">GPIO 15 (TFT_BL)</text>
+    <text x="12" y="430" fill="#cbd5e1" font-size="10.5">GPIO 14 (T_CS)</text>
+    <text x="12" y="460" fill="#cbd5e1" font-size="10.5">GPIO 27 (T_IRQ)</text>
+
+    <!-- FREIE DALI PINS -->
+    <circle cx="220" cy="110" r="5" fill="#22c55e"/>
+    <text x="208" y="114" fill="#22c55e" font-size="11" font-weight="bold" text-anchor="end">TX (GPIO 32)</text>
+    <circle cx="220" cy="260" r="5" fill="#ec4899"/>
+    <text x="208" y="264" fill="#ec4899" font-size="11" font-weight="bold" text-anchor="end">RX (GPIO 33)</text>
+  </g>
+
+  <!-- Wire 5V OUT to ESP32 5V -->
+  <path d="M 450 215 L 480 215 L 480 270 L 210 270 L 210 360 L 230 360" stroke="#fbbf24" stroke-width="2.5" fill="none"/>
+  <!-- Wire GND to ESP32 GND -->
+  <path d="M 450 235 L 490 235 L 490 280 L 195 280 L 195 440 L 230 440" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
+
+  <!-- 3. TFT Display -->
+  <g id="tft-display" transform="translate(50, 480)">
+    <rect x="0" y="0" width="130" height="300" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="65" y="25" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">2.4" / 2.8" TFT</text>
+    <text x="65" y="40" fill="#94a3b8" font-size="9.5" text-anchor="middle">ILI9341 + XPT2046</text>
+    <text x="115" y="70" fill="#cbd5e1" font-size="9.5" text-anchor="end">MOSI</text>
+    <text x="115" y="100" fill="#cbd5e1" font-size="9.5" text-anchor="end">MISO</text>
+    <text x="115" y="130" fill="#cbd5e1" font-size="9.5" text-anchor="end">SCK</text>
+    <text x="115" y="160" fill="#cbd5e1" font-size="9.5" text-anchor="end">CS</text>
+    <text x="115" y="190" fill="#cbd5e1" font-size="9.5" text-anchor="end">DC</text>
+    <text x="115" y="220" fill="#cbd5e1" font-size="9.5" text-anchor="end">RESET</text>
+    <text x="115" y="250" fill="#cbd5e1" font-size="9.5" text-anchor="end">LED (BL)</text>
+    <text x="115" y="280" fill="#cbd5e1" font-size="9.5" text-anchor="end">T_CS / IRQ</text>
+  </g>
+  <line x1="180" y1="500" x2="230" y2="500" stroke="#64748b" stroke-width="6" stroke-dasharray="3 2"/>
+
+  <!-- 3.3V to RX Pull-Up -->
+  <path d="M 230 400 L 170 400 L 170 340 L 530 340 L 530 430" stroke="#38bdf8" stroke-width="2" fill="none"/>
+  <circle cx="530" cy="430" r="4" fill="#38bdf8"/>
+
+  <!-- ESP32 GND to Optos -->
+  <path d="M 230 440 L 195 440 L 195 720 L 680 720" stroke="#94a3b8" stroke-width="2" fill="none"/>
+  <circle cx="680" cy="720" r="4" fill="#94a3b8"/>
+
+  <!-- ==================== 4. KORRIGIERTER DALI SENDEZWEIG (TX) ==================== -->
+  <path d="M 450 400 L 520 400" stroke="#22c55e" stroke-width="2.5" fill="none"/>
+  
+  <!-- R1 (330 Ohm) -->
+  <g id="sym-r1" transform="translate(520, 390)">
+    <rect x="0" y="0" width="40" height="20" rx="3" fill="#0f172a" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="20" y="14" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">330Ω</text>
+    <text x="20" y="-5" fill="#22c55e" font-size="11" font-weight="bold" text-anchor="middle">R1</text>
+  </g>
+  <path d="M 560 400 L 610 400" stroke="#22c55e" stroke-width="2.5" fill="none"/>
+
+  <!-- OK1 (TX - PC817) High-Side Schaltung -->
+  <g id="sym-ok1" transform="translate(610, 355)">
+    <rect x="0" y="0" width="160" height="90" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="80" y="20" fill="#c084fc" font-size="11" font-weight="bold" text-anchor="middle">OK1: TX (PC817)</text>
+
+    <!-- LED inside left -->
+    <path d="M 0 45 L 35 45 L 35 35 L 55 45 L 35 55 L 35 45" fill="#a855f7" stroke="#a855f7" stroke-width="1.5"/>
+    <line x1="55" y1="35" x2="55" y2="55" stroke="#a855f7" stroke-width="2"/>
+    <path d="M 55 45 L 70 45 L 70 75 L 0 75" stroke="#94a3b8" stroke-width="2" fill="none"/>
+
+    <!-- Opto arrows -->
+    <line x1="58" y1="36" x2="75" y2="26" stroke="#c084fc" stroke-width="1.5" marker-end="url(#arrow-opt)"/>
+    <line x1="63" y1="42" x2="80" y2="32" stroke="#c084fc" stroke-width="1.5" marker-end="url(#arrow-opt)"/>
+
+    <!-- Phototransistor inside right -->
+    <line x1="105" y1="35" x2="105" y2="60" stroke="#fbbf24" stroke-width="2"/>
+    <!-- Collector: Pin 4 (oben) -> zu R2 an DALI(+) -->
+    <path d="M 105 40 L 125 30 L 160 30" stroke="#fbbf24" stroke-width="2" fill="none"/>
+    <!-- Emitter: Pin 3 (unten) -> zur Basis von Q1 -->
+    <path d="M 105 55 L 125 65 L 160 65" stroke="#fbbf24" stroke-width="2" fill="none"/>
+    <polygon points="120,63 125,66 120,68" fill="#fbbf24"/>
+  </g>
+
+  <!-- Connect OK1 LED Cathode to ESP32 GND -->
+  <path d="M 610 430 L 590 430 L 590 720 L 680 720" stroke="#94a3b8" stroke-width="2" fill="none"/>
+
+  <!-- R2 Resistor (1k) in Reihe zum Kollektor von OK1 (High-Side!) -->
+  <g id="sym-r2" transform="translate(800, 310)">
+    <rect x="0" y="0" width="40" height="20" rx="3" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="20" y="14" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">1kΩ</text>
+    <text x="20" y="-5" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">R2 (1k)</text>
+  </g>
+  <!-- Wire DALI(+) to R2 -->
+  <path d="M 950 250 L 820 250 L 820 310" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+  <circle cx="950" cy="250" r="4" fill="#ef4444"/>
+  <!-- Wire R2 to OK1 Collector (Pin 4) -->
+  <path d="M 820 330 L 820 385 L 770 385" stroke="#ef4444" stroke-width="2" fill="none"/>
+
+  <!-- Wire OK1 Emitter (Pin 3) to Q1 Base -->
+  <path d="M 770 420 L 960 420 L 960 385 L 1010 385" stroke="#fbbf24" stroke-width="2.5" fill="none"/>
+  <circle cx="960" cy="385" r="4" fill="#fbbf24"/>
+
+  <!-- R_BE Ableitwiderstand (10kΩ) von Q1-Basis nach DALI(-) -->
+  <g id="sym-rbe" transform="translate(950, 480)">
+    <rect x="0" y="0" width="20" height="40" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="10" y="24" fill="#f8fafc" font-size="9" font-weight="bold" text-anchor="middle">10k</text>
+    <text x="32" y="24" fill="#38bdf8" font-size="10" font-weight="bold">R_BE (10k)</text>
+  </g>
+  <path d="M 960 385 L 960 480" stroke="#fbbf24" stroke-width="2" fill="none"/>
+  <path d="M 960 520 L 960 680 L 1050 680" stroke="#38bdf8" stroke-width="2" fill="none"/>
+  <circle cx="960" cy="680" r="4" fill="#38bdf8"/>
+
+  <!-- Transistor Q1 (BC337 - 800mA Belastbarkeit!) -->
+  <g id="sym-q1" transform="translate(1010, 360)">
+    <circle cx="30" cy="25" r="24" fill="#1e293b" stroke="#38bdf8" stroke-width="2" filter="url(#shadow)"/>
+    <text x="30" y="-8" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">Q1 (BC337 / BD139)</text>
+    <line x1="0" y1="25" x2="20" y2="25" stroke="#fbbf24" stroke-width="2"/>
+    <line x1="20" y1="12" x2="20" y2="38" stroke="#fbbf24" stroke-width="3"/>
+    <line x1="20" y1="18" x2="40" y2="5" stroke="#ef4444" stroke-width="2"/>
+    <line x1="40" y1="5" x2="40" y2="-110" stroke="#ef4444" stroke-width="2.5"/>
+    <line x1="20" y1="32" x2="40" y2="45" stroke="#38bdf8" stroke-width="2"/>
+    <polygon points="36,41 40,46 34,47" fill="#38bdf8"/>
+    <line x1="40" y1="45" x2="40" y2="320" stroke="#38bdf8" stroke-width="2.5"/>
+  </g>
+  <circle cx="1050" cy="250" r="4" fill="#ef4444"/>
+
+  <!-- ==================== 5. DALI EMPFANGSZWEIG (RX) ==================== -->
+  <g id="sym-r3" transform="translate(510, 520)">
+    <rect x="0" y="0" width="40" height="20" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="20" y="14" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">4.7kΩ</text>
+    <text x="20" y="-5" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">R3</text>
+  </g>
+  <path d="M 530 430 L 530 520" stroke="#38bdf8" stroke-width="2" fill="none"/>
+  <path d="M 530 540 L 530 550 L 450 550" stroke="#ec4899" stroke-width="2.5" fill="none"/>
+  <circle cx="530" cy="550" r="4" fill="#ec4899"/>
+  <path d="M 530 550 L 610 550" stroke="#ec4899" stroke-width="2.5" fill="none"/>
+
+  <g id="sym-ok2" transform="translate(610, 510)">
+    <rect x="0" y="0" width="160" height="90" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="80" y="20" fill="#c084fc" font-size="11" font-weight="bold" text-anchor="middle">OK2: RX (PC817)</text>
+    <line x1="55" y1="35" x2="55" y2="60" stroke="#38bdf8" stroke-width="2"/>
+    <path d="M 55 40 L 35 30 L 0 30" stroke="#ec4899" stroke-width="2" fill="none"/>
+    <path d="M 55 55 L 35 65 L 0 65" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <polygon points="40,63 35,65 40,68" fill="#94a3b8"/>
+
+    <line x1="100" y1="36" x2="83" y2="26" stroke="#c084fc" stroke-width="1.5" marker-end="url(#arrow-opt)"/>
+    <line x1="95" y1="42" x2="78" y2="32" stroke="#c084fc" stroke-width="1.5" marker-end="url(#arrow-opt)"/>
+
+    <path d="M 160 40 L 125 40 L 125 30 L 105 40 L 125 50 L 125 40" fill="#a855f7" stroke="#a855f7" stroke-width="1.5"/>
+    <line x1="105" y1="30" x2="105" y2="50" stroke="#a855f7" stroke-width="2"/>
+    <path d="M 105 40 L 95 40 L 95 65 L 160 65" stroke="#fbbf24" stroke-width="2" fill="none"/>
+  </g>
+  <path d="M 610 575 L 570 575 L 570 720 L 680 720" stroke="#94a3b8" stroke-width="2" fill="none"/>
+
+  <!-- ZD1 (8.2V) -->
+  <g id="sym-zd1" transform="translate(1000, 480)">
+    <line x1="20" y1="-30" x2="20" y2="0" stroke="#ef4444" stroke-width="2"/>
+    <polygon points="10,15 30,15 20,0" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5"/>
+    <path d="M 8,0 L 32,0 L 32,4" stroke="#f59e0b" stroke-width="2" fill="none"/>
+    <line x1="20" y1="15" x2="20" y2="35" stroke="#fbbf24" stroke-width="2"/>
+    <text x="40" y="12" fill="#f59e0b" font-size="10.5" font-weight="bold">ZD1 (8.2V)</text>
+  </g>
+  <path d="M 1050 250 L 1020 250 L 1020 450" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+
+  <!-- R4 (1k) -->
+  <g id="sym-r4" transform="translate(1010, 520)">
+    <rect x="0" y="0" width="20" height="35" rx="3" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="10" y="21" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">1kΩ</text>
+    <text x="32" y="21" fill="#fbbf24" font-size="11" font-weight="bold">R4</text>
+  </g>
+  <path d="M 1020 515 L 1020 520" stroke="#fbbf24" stroke-width="2" fill="none"/>
+  <path d="M 1020 555 L 1020 550 L 770 550" stroke="#fbbf24" stroke-width="2" fill="none"/>
+  <path d="M 770 575 L 820 575 L 820 680 L 1050 680" stroke="#38bdf8" stroke-width="2" fill="none"/>
+
+  <!-- 6. Direkte Busverbindung -->
+  <!-- Direkte Verbindung -->
+  
+  <!-- Direct DA+ line -->
+  <path d="M 1050 250 L 1290 450" stroke="#10b981" stroke-width="2.5" fill="none"/>
+  <!-- Direct DA- line -->
+  <path d="M 1050 680 L 1290 680 L 1290 510" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+
+  <!-- 7. R_BUS (100 Ohm 3W/5W) -->
+  <g id="sym-rbus" transform="translate(1220, 200)">
+    <rect x="0" y="0" width="45" height="70" rx="5" fill="#10b981" stroke="#ffffff" stroke-width="2" filter="url(#shadow)"/>
+    <text x="22.5" y="30" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">100Ω</text>
+    <text x="22.5" y="46" fill="#ffffff" font-size="8.5" text-anchor="middle">3W–5W</text>
+    <text x="22.5" y="-8" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">R_BUS</text>
+  </g>
+  <path d="M 980 140 L 1242 140 L 1242 200" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+  <path d="M 1242 270 L 1242 425 L 1200 425" stroke="#10b981" stroke-width="2.5" fill="none"/>
+  <circle cx="1242" cy="425" r="4" fill="#10b981"/>
+
+  <path d="M 1120 425 L 1100 425 L 1100 680 L 1320 680" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+  <circle cx="1100" cy="680" r="4" fill="#38bdf8"/>
+
+  <!-- 8. DALI Klemmen -->
+  <g id="dali-terminals" transform="translate(1290, 390)">
+    <rect x="0" y="0" width="90" height="150" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+    <text x="45" y="24" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">DALI BUS</text>
+    <circle cx="45" cy="60" r="9" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+    <text x="45" y="65" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">+</text>
+    <text x="45" y="85" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">DA+</text>
+    <circle cx="45" cy="115" r="9" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+    <text x="45" y="120" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">-</text>
+    <text x="45" y="140" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">DA-</text>
+  </g>
+  <path d="M 1242 450 L 1290 450" stroke="#10b981" stroke-width="2.5" fill="none"/>
+  <path d="M 1320 505 L 1320 680" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+
+  <!-- Footer Legend -->
+  <g transform="translate(30, 835)">
+    <rect x="0" y="0" width="1360" height="65" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+    <circle cx="25" cy="22" r="5" fill="#22c55e"/>
+    <text x="42" y="26" fill="#f8fafc" font-size="11.5"><tspan font-weight="bold" fill="#22c55e">TX-Signal (GPIO 32):</tspan> High schaltet OK1 → OK1 steuert Basis Q1 → Q1 zieht Bus auf 0,2–0,7V. Bei Idle (0V) sperrt Q1 sicher!</text>
+
+    <circle cx="850" cy="22" r="5" fill="#ec4899"/>
+    <text x="862" y="26" fill="#f8fafc" font-size="11.5"><tspan font-weight="bold" fill="#ec4899">RX-Signal (GPIO 33):</tspan> ZD1 (8.2V) + OK2 (siehe README zu RX-Polarität)</text>
+
+    <text x="30" y="50" fill="#86efac" font-size="11">✓ Transistor: BC337 (800mA). R_BE (10kΩ) verhindert Dauerkurzschluss bei Boot/Reset. Failsafe!</text>
+  </g>
+</svg>

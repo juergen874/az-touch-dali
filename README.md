@@ -52,6 +52,37 @@ A standalone, offline-capable **DALI-2 lighting controller & commissioning tool*
 
 ---
 
+## 🔌 DALI Hardware Wiring & Schematic
+
+![AZ-Touch DALI Schematic](docs/dali_schematic.svg)
+
+### Power & Bus Supply (16V DC)
+- Connect a **16V DC power supply** (e.g. 16V / 1.5A) to the AZ-Touch `VIN (+)` / `GND (-)` terminals; the integrated DC-DC buck regulator supplies **5.0V** to the ESP32 DevKitC.
+- **DALI Bus Feed:** `+16V` feeds `DA+` through the current-limiting power resistor **`R_BUS` (100 Ω, 3W–5W)** (~160 mA short-circuit limit). `GND` connects to `DA-`.
+
+### Failsafe TX Stage (`GPIO 32` → DALI Bus)
+- **Idle (`GPIO 32 = 0V`):** `OK1` (`PC817`) is off, **`R_BE` (10 kΩ)** holds the base of `Q1` (`BC337` / `BD139`) at 0V, so `Q1` stays safely off during boot/reset and the bus remains at **~16V**.
+- **Active Pulse (`GPIO 32 = 3.3V`):** Current flows via **`R1` (330 Ω)** through `OK1`, switching base current via **`R2` (1 kΩ)** into `Q1` (`BC337`), pulling the DALI bus cleanly down to **~0.2–0.7V**.
+
+### RX Stage (DALI Bus → `GPIO 33`)
+- **`ZD1` (8.2V Zener)** + **`R4` (1 kΩ)** + `OK2` (`PC817`) sets a switching threshold of **~9.4V** (reliably distinguishes DALI High > 9.5V from DALI Low < 4.5V).
+- **Signal polarity note:** `drivers/dali.py` expects **`GPIO 33` = `HIGH` (`1`) at 16V idle** and **`LOW` (`0`) during an active bus pulse** (e.g. non-inverting emitter-follower / `R3` 4.7 kΩ pulldown on `OK2`). If your `OK2` collector is wired directly to `GPIO 33` with a `4.7 kΩ` pull-up to `3.3V` (inverting, as drawn in the classic schematic), invert the `rx.value()` reads in `drivers/dali.py`.
+
+### Bill of Materials (BOM)
+
+| Part | Value / Type | Function |
+| :--- | :--- | :--- |
+| **OK1, OK2** | `PC817` (DIP-4) | Galvanic isolation TX / RX |
+| **Q1** | `BC337` (TO-92, 800 mA) or `BD139` | DALI bus switch transistor |
+| **ZD1** | Zener diode `8.2V` (0.5 W) | RX voltage threshold (~9.4V) |
+| **R_BUS** | `100 Ω` (**3W–5W**) | DALI bus current limiter (~160 mA) |
+| **R1** | `330 Ω` (0.25 W) | `OK1` LED series resistor |
+| **R2, R4** | `1 kΩ` (0.25 W) | `Q1` base drive & `OK2` LED current limit |
+| **R_BE** | `10 kΩ` (0.25 W) | Failsafe base pulldown for `Q1` |
+| **R3** | `4.7 kΩ` (0.25 W) | `GPIO 33` RX pull-up / pulldown |
+
+---
+
 ## 📂 Project Structure
 
 ```text
@@ -61,6 +92,8 @@ az-touch-dali/
 ├── dali_tiles.py         # Tile UI, dimming screen & scene footer
 ├── dali_setup.py         # Commissioning menu (scan, address, groups, scenes, diag, display)
 ├── dali_lang.py          # English / German translations
+├── docs/
+│   └── dali_schematic.svg # Hardware schematic (AZ-Touch MOD + DALI interface)
 ├── drivers/
 │   ├── dali.py           # Bit-banged DALI-2 TX/RX driver & commissioning
 │   ├── ili9341.py        # MicroPython ILI9341 display driver
@@ -173,6 +206,37 @@ Eine eigenständige, komplett offline-fähige **DALI-2 Lichtsteuerung & Inbetrie
 
 ---
 
+## 🔌 DALI Hardware-Verschaltung & Schaltplan
+
+![AZ-Touch DALI Schaltplan](docs/dali_schematic.svg)
+
+### Strom- & Busversorgung (16V DC)
+- Ein **16V-DC-Netzteil** (z. B. 16V / 1,5A) versorgt den AZ-Touch MOD über `VIN (+)` / `GND (-)`; der integrierte DC-DC-Regler erzeugt **5,0 V** für das ESP32 DevKitC.
+- **DALI-Speisung:** `+16V` speist `DA+` über den Leistungswiderstand **`R_BUS` (100 Ω, 3W–5W)** (~160 mA Kurzschlussbegrenzung). `GND` liegt an `DA-`.
+
+### Failsafe-Sendezweig (`GPIO 32` → DALI-Bus)
+- **Ruhezustand (`GPIO 32 = 0V`):** `OK1` (`PC817`) sperrt, **`R_BE` (10 kΩ)** hält die Basis von `Q1` (`BC337` / `BD139`) sicher auf 0V – bei Boot oder Reset bleibt der Bus frei auf **~16V**.
+- **Aktiver Puls (`GPIO 32 = 3,3V`):** Über **`R1` (330 Ω)** leitet `OK1` und speist über **`R2` (1 kΩ)** die Basis von `Q1` (`BC337`), sodass der Bus sauber auf **~0,2–0,7V** gezogen wird.
+
+### Empfangszweig (DALI-Bus → `GPIO 33`)
+- **`ZD1` (Z-Diode 8,2V)** + **`R4` (1 kΩ)** + `OK2` (`PC817`) ergeben eine Schaltschwelle von **~9,4V** (sichere Trennung zwischen DALI-High > 9,5V und DALI-Low < 4,5V).
+- **Hinweis zur Signalpolarität:** `drivers/dali.py` erwartet am **`GPIO 33` im 16V-Ruhezustand `HIGH` (`1`)** und beim **aktiven Bus-Puls `LOW` (`0`)** (nicht-invertierend, z. B. Emitterfolger mit `R3` 4,7 kΩ Pull-Down). Bei klassischer Kollektor-Beschaltung mit Pull-Up an `3,3V` (invertierend wie im Grundschaltplan) muss `rx.value()` in `drivers/dali.py` invertiert ausgewertet werden.
+
+### Stückliste (BOM)
+
+| Bauteil | Wert / Typ | Funktion |
+| :--- | :--- | :--- |
+| **OK1, OK2** | `PC817` (DIP-4) | Galvanische Trennung TX / RX |
+| **Q1** | `BC337` (TO-92, 800 mA) oder `BD139` | DALI-Bus-Schalttransistor |
+| **ZD1** | Z-Diode `8,2V` (0,5 W) | RX-Schaltschwelle (~9,4V) |
+| **R_BUS** | `100 Ω` (**3W–5W**) | DALI-Bus-Strombegrenzung (~160 mA) |
+| **R1** | `330 Ω` (0,25 W) | Vorwiderstand für `OK1` |
+| **R2, R4** | `1 kΩ` (0,25 W) | Basisstrom `Q1` & Strombegrenzung `OK2` |
+| **R_BE** | `10 kΩ` (0,25 W) | Failsafe-Basis-Pulldown für `Q1` |
+| **R3** | `4,7 kΩ` (0,25 W) | `GPIO 33` RX Pull-Up / Pull-Down |
+
+---
+
 ## 📂 Projektstruktur
 
 ```text
@@ -182,6 +246,8 @@ az-touch-dali/
 ├── dali_tiles.py         # Kachel-UI, Dimmseite & Szenenleiste
 ├── dali_setup.py         # Einstellungsmenü (Scan, Adressieren, Gruppen, Szenen, Diagnose, Display)
 ├── dali_lang.py          # Übersetzungen Deutsch / Englisch
+├── docs/
+│   └── dali_schematic.svg # Hardware-Schaltplan (AZ-Touch MOD + DALI-Interface)
 ├── drivers/
 │   ├── dali.py           # Bit-Banging DALI-2 TX/RX-Treiber & Adressierung
 │   ├── ili9341.py        # MicroPython ILI9341 Display-Treiber
