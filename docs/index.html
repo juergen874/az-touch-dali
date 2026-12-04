@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AZ-Touch DALI-2 Touch Controller (ESP32 / MicroPython) – Schaltplan, Firmware &amp; Inbetriebnahme</title>
+  <meta name="description" content="Open-Source ESP32 DALI-2 Lichtsteuerung und Inbetriebnahme-Tool für AZ-Delivery AZ-Touch MOD (ILI9341 / XPT2046) und Waveshare DALI-2 / Pico-DALI2 Modul. Komplett offline in MicroPython mit IEC 62386-101 Kollisionserkennung, Schaltplan und DALI-Netzteil-Anschluss.">
+  <meta name="keywords" content="AZ-Touch DALI, ESP32 DALI2, MicroPython DALI Master, Waveshare Pico-DALI2, AZ-Touch MOD ESP32, IEC 62386-101, DALI Schaltplan, DALI Netzteil anschließen, ILI9341 DALI Touch Controller">
+  <link rel="canonical" href="https://juergen874.github.io/az-touch-dali/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AZ-Touch DALI-2 Touch Controller (ESP32 / MicroPython)">
+  <meta property="og:description" content="Autarke DALI-2 Touch-Steuerung und Inbetriebnahme-Oberfläche für AZ-Touch MOD + Waveshare DALI-2 Board inklusive IEC 62386-101 Bus-Arbitrierung und Schaltplan.">
+  <meta property="og:url" content="https://juergen874.github.io/az-touch-dali/">
+  <meta property="og:image" content="https://juergen874.github.io/az-touch-dali/dali_schematic.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "AZ-Touch DALI-2 Touch Controller",
+    "description": "Standalone offline DALI-2 lighting controller and commissioning tool in MicroPython for AZ-Delivery AZ-Touch MOD (ESP32) and Waveshare DALI-2 expansion module.",
+    "programmingLanguage": "MicroPython",
+    "runtimePlatform": "ESP32",
+    "codeRepository": "https://github.com/juergen874/az-touch-dali",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://juergen874.github.io/az-touch-dali/",
+    "image": "https://juergen874.github.io/az-touch-dali/dali_schematic.svg"
+  }
+  </script>
+  <style>
+    :root { --bg:#0b1120; --card:#1e293b; --border:#334155; --accent:#38bdf8; --green:#22c55e; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--text); line-height:1.6; }
+    .wrap { max-width:1040px; margin:0 auto; padding:28px 18px 60px; }
+    header { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:26px; margin-bottom:22px; }
+    h1 { font-size:1.75rem; margin-bottom:8px; color:var(--accent); }
+    h2 { font-size:1.25rem; margin:22px 0 10px; color:var(--text); }
+    p, li { color:#cbd5e1; font-size:0.96rem; }
+    ul { padding-left:20px; margin:8px 0 14px; }
+    .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
+    .btn { display:inline-block; padding:10px 16px; border-radius:9px; text-decoration:none; font-weight:600; font-size:0.92rem; }
+    .btn-primary { background:#0284c7; color:#fff; border:1px solid #38bdf8; }
+    .btn-sec { background:#0f172a; color:var(--text); border:1px solid var(--border); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    img { width:100%; height:auto; border-radius:10px; border:1px solid var(--border); background:#0b1120; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.9rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+    th { color:var(--accent); }
+    code { background:#0f172a; padding:2px 6px; border-radius:5px; font-size:0.86rem; color:#fbbf24; }
+    footer { color:var(--muted); font-size:0.85rem; margin-top:26px; text-align:center; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>AZ-Touch DALI-2 Touch Controller (ESP32 / MicroPython)</h1>
+      <p>Eigenständige, komplett offline-fähige <strong>DALI-2 Lichtsteuerung &amp; Inbetriebnahme-Oberfläche</strong> für das <strong>AZ-Delivery AZ-Touch MOD</strong> (ESP32 + ILI9341 TFT + XPT2046 Touchscreen) mit dem <strong>Waveshare DALI-2 Board</strong> (<code>Pico-DALI2</code> / <code>EL1018</code> / <code>MB10F</code>).</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/juergen874/az-touch-dali">Quellcode &amp; Anleitung auf GitHub</a>
+        <a class="btn btn-sec" href="https://github.com/juergen874/az-touch-dali/releases">Releases herunterladen</a>
+        <a class="btn btn-sec" href="dali_schematic.svg">Schaltplan (SVG) öffnen</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <h2>Hardware-Schaltplan: AZ-Touch MOD + Waveshare DALI-2 + DALI-Netzteil</h2>
+      <p>Das Waveshare DALI-2 Expansion Module wird galvanisch getrennt über <code>GPIO 32</code> (TX) und <code>GPIO 33</code> (RX) mit <code>3.3V</code> Logikpegel betrieben. Ein externes <strong>DALI-Busnetzteil (~16V DC, max. 250 mA)</strong> wird parallel an <code>DA1</code>/<code>DA2</code> angeschlossen.</p>
+      <p style="margin-top:12px;"><img src="dali_schematic.svg" alt="Schaltplan AZ-Touch MOD ESP32 mit Waveshare DALI-2 Board und externem DALI-Busnetzteil"></p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Touch-Bedienung (DE / EN)</h2>
+        <ul>
+          <li>6 frei konfigurierbare Kacheln (<code>a0..a63</code>, Gruppen <code>g0..g15</code>, Broadcast <code>bc</code>)</li>
+          <li>Kurz tippen: Ein/Aus • Lang halten: Dimm-Slider &amp; Feineinstellung</li>
+          <li>4 Schnellszenen (<code>S1–S4</code>) mit dauerhafter Speicherung</li>
+          <li>Live-Sprachumschaltung Deutsch / Englisch &amp; Setup-PIN</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Inbetriebnahme &amp; IEC 62386-101</h2>
+        <ul>
+          <li>Bus-Scan (0..63) mit Lampen-Blinker &amp; Statusdiagnose</li>
+          <li>DALI-Adressierung per Binärsuche (<code>NEW ONLY</code> / <code>RESET ALL</code>)</li>
+          <li>Gruppenzuordnung (<code>G0–G15</code>) direkt am Touchscreen</li>
+          <li>Bus-Idle-Prüfung (10 ms) &amp; Hardware-TX/RX-Kollisionserkennung</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pinbelegung (ESP32 AZ-Touch MOD ➔ Waveshare DALI-2)</h2>
+      <table>
+        <thead>
+          <tr><th>AZ-Touch ESP32</th><th>Waveshare DALI-2</th><th>Funktion</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>3.3V (3V3)</code></td><td><code>VCC / 3V3</code></td><td>3,3V Logikversorgung (SELV-Seite)</td></tr>
+          <tr><td><code>GND</code></td><td><code>GND</code></td><td>Gemeinsame Masse (SELV-Seite)</td></tr>
+          <tr><td><code>GPIO 32</code></td><td><code>TX</code></td><td>1200 Bd Manchester-TX (HIGH zieht Bus auf LOW)</td></tr>
+          <tr><td><code>GPIO 33</code></td><td><code>RX</code></td><td>1200 Bd Manchester-RX (Idle HIGH bei ~16V Busspannung)</td></tr>
+          <tr><td>–</td><td><code>DA1 / DA2</code></td><td>2-Draht DALI-Bus (FELV) mit externem ~16V DALI-Netzteil</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Open Source unter MIT-Lizenz • <a href="https://github.com/juergen874/az-touch-dali">github.com/juergen874/az-touch-dali</a> • Display-/Touch-Basis: <a href="https://github.com/juergen874/az-touch-esp32">az-touch-esp32</a>
+    </footer>
+  </div>
+</body>
+</html>

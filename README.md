@@ -9,7 +9,8 @@
 
 A standalone, offline-capable **DALI-2 lighting controller & commissioning tool** built with MicroPython for the **AZ-Delivery AZ-Touch MOD** (ESP32 + 2.4"/2.8" ILI9341 TFT + XPT2046 resistive touchscreen).
 
-> Built upon the display & touch drivers from [az-touch-esp32](https://github.com/juergen874/az-touch-esp32).
+> Built upon the display & touch drivers from [az-touch-esp32](https://github.com/juergen874/az-touch-esp32).  
+> 🌐 **Project Page & Schematic:** [juergen874.github.io/az-touch-dali](https://juergen874.github.io/az-touch-dali/)
 
 ---
 
@@ -95,7 +96,10 @@ az-touch-dali/
 ├── dali_setup.py         # Commissioning menu (scan, address, groups, scenes, diag, display)
 ├── dali_lang.py          # English / German translations
 ├── docs/
-│   └── dali_schematic.svg # Hardware schematic (AZ-Touch MOD + DALI interface)
+│   ├── index.html           # Project overview & schematic page (GitHub Pages)
+│   ├── dali_schematic.svg   # Hardware schematic (AZ-Touch MOD + DALI interface)
+│   ├── robots.txt
+│   └── sitemap.xml
 ├── drivers/
 │   ├── dali.py           # Bit-banged DALI-2 TX/RX driver & commissioning
 │   ├── ili9341.py        # MicroPython ILI9341 display driver
@@ -165,7 +169,8 @@ MIT License. Free for private and commercial use.
 
 Eine eigenständige, komplett offline-fähige **DALI-2 Lichtsteuerung & Inbetriebnahme-Oberfläche** in MicroPython für das **AZ-Delivery AZ-Touch MOD** (ESP32 + 2.4"/2.8" ILI9341 TFT + resistiver XPT2046 Touchscreen).
 
-> Basiert auf den Display- und Touch-Treibern von [az-touch-esp32](https://github.com/juergen874/az-touch-esp32).
+> Basiert auf den Display- und Touch-Treibern von [az-touch-esp32](https://github.com/juergen874/az-touch-esp32).  
+> 🌐 **Projektseite & Schaltplan:** [juergen874.github.io/az-touch-dali](https://juergen874.github.io/az-touch-dali/)
 
 ---
 
@@ -251,7 +256,10 @@ az-touch-dali/
 ├── dali_setup.py         # Einstellungsmenü (Scan, Adressieren, Gruppen, Szenen, Diagnose, Display)
 ├── dali_lang.py          # Übersetzungen Deutsch / Englisch
 ├── docs/
-│   └── dali_schematic.svg # Hardware-Schaltplan (AZ-Touch MOD + DALI-Interface)
+│   ├── index.html           # Projekt-Übersicht & Schaltplan (GitHub Pages)
+│   ├── dali_schematic.svg   # Hardware-Schaltplan (AZ-Touch MOD + DALI-Interface)
+│   ├── robots.txt
+│   └── sitemap.xml
 ├── drivers/
 │   ├── dali.py           # Bit-Banging DALI-2 TX/RX-Treiber & Adressierung
 │   ├── ili9341.py        # MicroPython ILI9341 Display-Treiber

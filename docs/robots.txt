@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://juergen874.github.io/az-touch-dali/sitemap.xml
