@@ -66,7 +66,7 @@
 
     <div class="card">
       <h2>Hardware-Schaltplan: AZ-Touch MOD + Waveshare DALI-2 + DALI-Netzteil</h2>
-      <p>Das Waveshare DALI-2 Expansion Module wird galvanisch getrennt über <code>GPIO 32</code> (TX) und <code>GPIO 33</code> (RX) mit <code>3.3V</code> Logikpegel betrieben. Die <code>5 V (VSYS)</code> dienen laut Schaltplan im Wesentlichen nur für die rote Power-LED (über einen <code>5,1 kΩ</code> Vorwiderstand) – das Modul ist somit bedenkenlos mit <code>AZ-Touch MOD</code>, <code>ESP32-C6-Pico</code>, <code>ESP32-S3-Pico</code> und jedem anderen <code>3,3V</code>-ESP32-Board nutzbar. Ein externes <strong>DALI-Busnetzteil (~16V DC, max. 250 mA)</strong> wird parallel an <code>DA1</code>/<code>DA2</code> angeschlossen.</p>
+      <p>Das Waveshare DALI-2 Expansion Module wird an <code>5V / VSYS</code>, <code>GND</code>, <code>GPIO 32</code> (TX) und <code>GPIO 33</code> (RX) angeschlossen. Die <code>5 V (VSYS)</code> dienen laut Schaltplan im Wesentlichen nur für die rote Power-LED (über einen <code>5,1 kΩ</code> Vorwiderstand) – das Modul arbeitet mit sicheren <code>3,3V</code>-Logikpegeln an den GPIOs und ist somit bedenkenlos mit <code>AZ-Touch MOD</code>, <code>ESP32-C6-Pico</code>, <code>ESP32-S3-Pico</code> und jedem anderen <code>3,3V</code>-ESP32-Board nutzbar. Ein externes <strong>DALI-Busnetzteil (~16V DC, max. 250 mA)</strong> wird parallel an <code>DA1</code>/<code>DA2</code> angeschlossen.</p>
       <p style="margin-top:12px;"><img src="dali_schematic.svg" alt="Schaltplan AZ-Touch MOD ESP32 mit Waveshare DALI-2 Board und externem DALI-Busnetzteil"></p>
     </div>
 
@@ -98,8 +98,7 @@
           <tr><th>AZ-Touch ESP32</th><th>Waveshare DALI-2</th><th>Funktion</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>3.3V (3V3)</code></td><td><code>VCC / 3V3</code></td><td>3,3V Logikversorgung (SELV-Seite, sicher für ESP32 / C6 / S3)</td></tr>
-          <tr><td><em>optional 5V</em></td><td><code>VSYS (5V)</code></td><td>Nur rote Power-LED über <code>5,1 kΩ</code> Vorwiderstand (keine Gefahr für 3,3V-GPIOs)</td></tr>
+          <tr><td><code>5V</code></td><td><code>5V / VSYS</code></td><td>5V-Versorgung (nur rote Power-LED über <code>5,1 kΩ</code> Vorwiderstand; GPIOs bleiben <code>3,3V</code>-sicher für ESP32 / C6 / S3)</td></tr>
           <tr><td><code>GND</code></td><td><code>GND</code></td><td>Gemeinsame Masse (SELV-Seite)</td></tr>
           <tr><td><code>GPIO 32</code></td><td><code>TX</code></td><td>1200 Bd Manchester-TX (HIGH zieht Bus auf LOW)</td></tr>
           <tr><td><code>GPIO 33</code></td><td><code>RX</code></td><td>1200 Bd Manchester-RX (Idle HIGH bei ~16V Busspannung)</td></tr>
