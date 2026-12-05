@@ -67,7 +67,7 @@
     <div class="card">
       <h2>Hardware-Schaltplan: AZ-Touch MOD + Waveshare DALI-2 + DALI-Netzteil</h2>
       <p>Das Waveshare DALI-2 Expansion Module wird an <code>5V / VSYS</code>, <code>GND</code>, <code>GPIO 32</code> (TX) und <code>GPIO 33</code> (RX) angeschlossen. Die <code>5 V (VSYS)</code> dienen laut Schaltplan im Wesentlichen nur für die rote Power-LED (über einen <code>5,1 kΩ</code> Vorwiderstand) – das Modul arbeitet mit sicheren <code>3,3V</code>-Logikpegeln an den GPIOs und ist somit bedenkenlos mit <code>AZ-Touch MOD</code>, <code>ESP32-C6-Pico</code>, <code>ESP32-S3-Pico</code> und jedem anderen <code>3,3V</code>-ESP32-Board nutzbar. Ein externes <strong>DALI-Busnetzteil (~16V DC, max. 250 mA)</strong> wird parallel an <code>DA1</code>/<code>DA2</code> angeschlossen.</p>
-      <p style="margin-top:12px;"><img src="dali_schematic.svg" alt="Schaltplan AZ-Touch MOD ESP32 mit Waveshare DALI-2 Board und externem DALI-Busnetzteil"></p>
+      <p style="margin-top:12px;"><img src="dali_schematic.svg?v=5v" alt="Schaltplan AZ-Touch MOD ESP32 mit Waveshare DALI-2 Board und externem DALI-Busnetzteil"></p>
     </div>
 
     <div class="grid">

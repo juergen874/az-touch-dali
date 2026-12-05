@@ -55,7 +55,7 @@ A standalone, offline-capable **DALI-2 lighting controller & commissioning tool*
 
 ## 🔌 Hardware Wiring (Waveshare DALI-2 Board)
 
-![AZ-Touch + Waveshare DALI-2 Schematic](docs/dali_schematic.svg)
+![AZ-Touch + Waveshare DALI-2 Schematic](docs/dali_schematic.svg?v=5v)
 
 This project uses the **Waveshare DALI-2 Expansion Module** (e.g. `Pico-DALI2` with `EL1018` optocouplers and `MB10F` bridge rectifier) wired to the free ESP32 GPIOs on the AZ-Touch MOD:
 
@@ -215,7 +215,7 @@ Eine eigenständige, komplett offline-fähige **DALI-2 Lichtsteuerung & Inbetrie
 
 ## 🔌 Hardware-Verschaltung (Waveshare DALI-2 Board)
 
-![AZ-Touch + Waveshare DALI-2 Schaltplan](docs/dali_schematic.svg)
+![AZ-Touch + Waveshare DALI-2 Schaltplan](docs/dali_schematic.svg?v=5v)
 
 Dieses Projekt nutzt das **Waveshare DALI-2 Expansion Module** (z. B. `Pico-DALI2` mit `EL1018`-Optokopplern und `MB10F`-Brückengleichrichter), angeschlossen an die freien ESP32-GPIOs des AZ-Touch MOD:
 
