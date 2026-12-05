@@ -56,6 +56,11 @@
     <text x="175" y="52" fill="#94a3b8" font-size="10.5" text-anchor="middle">(Pico-DALI2 / EL1018 Optocouplers + MB10F)</text>
 
     <!-- Left Logic Side -->
+    <text x="16" y="106" fill="#34d399" font-size="10.5" font-weight="bold">3.3V GPIO Safe:</text>
+    <text x="16" y="122" fill="#94a3b8" font-size="9.5">5V (VSYS) nur für rote</text>
+    <text x="16" y="135" fill="#94a3b8" font-size="9.5">Power-LED (5,1 kΩ) —</text>
+    <text x="16" y="148" fill="#94a3b8" font-size="9.5">sicher für ESP32 / C6 / S3</text>
+
     <circle cx="0" cy="187" r="5" fill="#fbbf24"/>
     <text x="14" y="191" fill="#fbbf24" font-size="12" font-weight="bold">3.3V / VCC (Power)</text>
 

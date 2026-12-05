@@ -62,6 +62,7 @@ This project uses the **Waveshare DALI-2 Expansion Module** (e.g. `Pico-DALI2` w
 | ESP32 / AZ-Touch | Waveshare DALI-2 Board | Signal / Function |
 | :--- | :--- | :--- |
 | **`3.3V`** (`3V3`) | `3V3` / `VCC` | 3.3V logic power supply for the Waveshare DALI-2 board |
+| *(optional `5V`)* | `VSYS` *(5V)* | Only powers the red Power-LED via a `5.1 kΩ` resistor (no 5V on GPIOs) |
 | **`GND`** | `GND` | Common ground (SELV side) |
 | **`GPIO 32`** (`DALI_TX`) | `TX` (Input) | 1200 baud Manchester TX (`HIGH` pulls DALI bus LOW, `LOW` = bus idle) |
 | **`GPIO 33`** (`DALI_RX`) | `RX` (Output) | 1200 baud Manchester RX (`HIGH` at ~16V bus idle, `LOW` on active pulse) |
@@ -79,7 +80,7 @@ This project uses the **Waveshare DALI-2 Expansion Module** (e.g. `Pico-DALI2` w
 | **Galvanic Isolation** | Basic insulation (DALI is **FELV**, not SELV) | ✅ `EL1018` optocouplers isolate the DALI bus from the 3.3V ESP32 side. |
 | **Bit Rate & Timing** | `1200 baud ±10%` (`416.7 µs` half-bit), Manchester | ✅ Forward frames run IRQ-disabled (`416 µs`); config commands are sent twice; backward frames arrive within `2.9–9.2 ms` (`~6.8 ms` measured) and decode via edge resynchronization. |
 | **Multi-Master Arbitration** | Bus-idle settling check (`≥ 9.17 ms`) & TX collision detection | ✅ Implemented in `drivers/dali.py`: waits for `10 ms` continuous bus-idle (`RX == 1`) before sending and reads back `GPIO 33` during every `TX = 0` half-bit (`300/380 µs`), aborting and retrying with backoff on collision. |
-| **Logic Voltage (3.3V)** | ESP32 GPIOs are `3.3V` logic | ✅ Supplying the board from `3.3V` (`3V3`) ensures `RX` (`GPIO 33`) stays safely within `3.3V` ESP32 limits. |
+| **Logic Voltage (3.3V / VSYS)** | ESP32 GPIOs are `3.3V` logic | ✅ **Safe for any 3.3V ESP32 board** (`AZ-Touch MOD`, `ESP32-C6-Pico`, `ESP32-S3-Pico`, etc.): according to the Waveshare schematic, `5V (VSYS)` is essentially only used for the red Power-LED (`5.1 kΩ` series resistor), so TX/RX logic stays at `3.3V` with zero risk to GPIOs. |
 
 > [!WARNING]
 > **FELV Safety:** DALI wiring is classified as **FELV** (may share conduits with 230V mains). Never connect `DA1`/`DA2` to ESP32 `GND` or protective earth (`PE`), and keep the AZ-Touch enclosure closed during operation.
@@ -222,6 +223,7 @@ Dieses Projekt nutzt das **Waveshare DALI-2 Expansion Module** (z. B. `Pico-DALI
 | ESP32 / AZ-Touch | Waveshare DALI-2 Board | Signal / Funktion |
 | :--- | :--- | :--- |
 | **`3.3V`** (`3V3`) | `3V3` / `VCC` | 3,3V-Logikversorgung für das Waveshare DALI-2 Board |
+| *(optional `5V`)* | `VSYS` *(5V)* | Versorgt laut Schaltplan im Wesentlichen nur die rote Power-LED (über `5,1 kΩ`) |
 | **`GND`** | `GND` | Gemeinsame Masse (SELV-Seite) |
 | **`GPIO 32`** (`DALI_TX`) | `TX` (Eingang) | 1200-Baud-Manchester-TX (`HIGH` zieht den DALI-Bus auf LOW, `LOW` = Bus frei) |
 | **`GPIO 33`** (`DALI_RX`) | `RX` (Ausgang) | 1200-Baud-Manchester-RX (`HIGH` bei ~16V Ruhepegel, `LOW` bei aktivem Bus-Puls) |
@@ -239,7 +241,7 @@ Dieses Projekt nutzt das **Waveshare DALI-2 Expansion Module** (z. B. `Pico-DALI
 | **Galvanische Trennung** | Mind. Basisisolierung (DALI = **FELV**, keine SELV) | ✅ `EL1018`-Optokoppler trennen den DALI-Bus galvanisch von der 3,3V-ESP32-Seite. |
 | **Bitrate & Timing** | `1200 Bd ±10 %` (`416,7 µs` Halbbit), Manchester | ✅ Forward-Frames laufen IRQ-gesperrt (`416 µs`); Konfig-Befehle werden 2× gesendet; Backward-Frames liegen im `2,9–9,2 ms`-Fenster (`~6,8 ms` gemessen) und werden flankenresynchronisiert dekodiert. |
 | **Multi-Master-Kollision** | Bus-Idle-Prüfung (`≥ 9,17 ms`) & TX-Mithören | ✅ In `drivers/dali.py` umgesetzt: wartet vor dem Senden `10 ms` auf freien Bus (`RX == 1`) und liest `GPIO 33` bei jedem `TX = 0`-Halbbit (`300/380 µs`) zurück – bei Kollision sofortiger Abbruch, Backoff und Wiederholung. |
-| **Logikpegel (`3,3V`)** | ESP32-GPIOs arbeiten mit `3,3 V` | ✅ Durch Versorgung mit `3,3V` (`3V3`) bleibt `RX` (`GPIO 33`) garantiert innerhalb der `3,3V`-Spezifikation des ESP32. |
+| **Logikpegel (`3,3V` / `VSYS`)** | ESP32-GPIOs arbeiten mit `3,3 V` | ✅ **Bedenkenlos für jedes 3,3V-ESP32-Board** (`AZ-Touch MOD`, `ESP32-C6-Pico`, `ESP32-S3-Pico`, etc.): Die `5 V (VSYS)` werden laut Waveshare-Schaltplan im Wesentlichen nur für die rote Power-LED (über einen `5,1 kΩ` Vorwiderstand) genutzt – keinerlei 5V-Gefahr für die GPIOs. |
 
 > [!WARNING]
 > **FELV-Sicherheitshinweis:** DALI-Leitungen gelten als **FELV** (dürfen zusammen mit 230 V verlegt werden). `DA1`/`DA2` niemals mit ESP32-`GND` oder Schutzleiter (`PE`) verbinden und das AZ-Touch-Gehäuse im Betrieb geschlossen halten.
